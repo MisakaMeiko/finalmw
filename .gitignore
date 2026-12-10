@@ -1,0 +1,86 @@
+# ============================================================
+# 密钥与运行数据不入库
+# ============================================================
+
+# 飞书 / Hub 密钥
+hub/feishu.env
+hub/hub_key.json
+hub/hub_pub.json
+
+# 本机生产配置（含真实 admin_key，只留模板文件入库）
+hub/config.hub.sql.ini
+!hub/config.hub.sql.example.ini
+hub/config.hub.ini
+hub/config.hub.test.ini
+
+# 客户端本地配置
+userpy/client.ini
+**/client.ini
+
+# ============================================================
+# 运行数据
+# ============================================================
+hub/normalsql/
+hub/hub_data/
+hub/hub_data_test/
+hub/testsql/
+hub/logs/
+py/data/
+py/_backup/
+data/
+runtime/
+
+# 数据库与日志
+*.db
+*.db-shm
+*.db-wal
+*.bak
+*.log
+*.log.*
+logs/
+
+# ============================================================
+# Python
+# ============================================================
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ============================================================
+# 构建产物与打包文件
+# ============================================================
+build/
+dist/
+*.spec
+*.exe
+*.zip
+*.tgz
+*.7z
+*.msi
+*.pyd
+
+# ============================================================
+# 编辑器 / 系统
+# ============================================================
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 环境变量文件
+.env
+.env.*
+!.env.example
+
+# 浏览器用户数据（含 cookie，绝不能传）
+browser-profile/
+**/browser-profile/

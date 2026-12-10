@@ -1,0 +1,6 @@
+[client]
+; 主机地址 —— 这个文件由主机打包时自动生成，用户不要改
+; 例：hub_url=https://hub.example.com
+hub_url=http://127.0.0.1:8787
+; 多久拉一次推送（秒）
+poll_seconds=20

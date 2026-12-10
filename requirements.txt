@@ -1,0 +1,12 @@
+# 飞书相关可选依赖
+#
+# 不装也能跑：py/mw_feishu.py 内置了纯标准库实现（urllib + hmac + ssl），
+# 抓取端（mw_watch.py）和出站推送都不需要任何第三方包。
+#
+# 装它的两个理由：
+#   1. 想用官方 SDK 发消息/传图：config.ini 里 backend=sdk（或 auto）
+#   2. 多用户版要收用户消息（/bind /add）：长连接必须用 lark-oapi 的 WebSocket 客户端
+#
+# 安装：
+#   python -m pip install -r requirements-feishu.txt
+lark-oapi>=1.9

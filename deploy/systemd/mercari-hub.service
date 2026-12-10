@@ -1,0 +1,26 @@
+[Unit]
+Description=Mercari Hub - scraper + user API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mercari
+Group=mercari
+WorkingDirectory=/opt/mercari_watch/hub
+EnvironmentFile=/opt/mercari_watch/hub/feishu.env
+Environment=PYTHONIOENCODING=utf-8
+ExecStart=/usr/bin/python3 -X utf8 -u hub_server.py --config config.hub.sql.ini
+Restart=always
+RestartSec=5
+StandardOutput=append:/var/log/mercari/hub.log
+StandardError=append:/var/log/mercari/hub.log
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/mercari_watch/hub/normalsql /opt/mercari_watch/hub/logs /var/log/mercari
+
+[Install]
+WantedBy=multi-user.target

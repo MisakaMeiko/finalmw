@@ -1,0 +1,29 @@
+[Unit]
+Description=Mercari Hub - Feishu web app (login-free subscription page)
+After=network-online.target mercari-gateway.service
+Wants=network-online.target
+Requires=mercari-gateway.service
+
+[Service]
+Type=simple
+User=mercari
+Group=mercari
+WorkingDirectory=/opt/mercari_watch/hub
+EnvironmentFile=/opt/mercari_watch/hub/feishu.env
+Environment=PYTHONIOENCODING=utf-8
+Environment=WEBAPP_HOST=127.0.0.1
+Environment=WEBAPP_PORT=8790
+ExecStart=/usr/bin/python3 -X utf8 -u webapp.py
+Restart=always
+RestartSec=3
+StandardOutput=append:/var/log/mercari/webapp.log
+StandardError=append:/var/log/mercari/webapp.log
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/mercari_watch/hub/normalsql /var/log/mercari
+
+[Install]
+WantedBy=multi-user.target

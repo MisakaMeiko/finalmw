@@ -1,0 +1,35 @@
+[Unit]
+Description=Mercari Hub - Feishu adapter (long connection + outbox delivery)
+After=network-online.target mercari-gateway.service
+Wants=network-online.target
+Requires=mercari-gateway.service
+
+[Service]
+Type=simple
+User=mercari
+Group=mercari
+WorkingDirectory=/opt/mercari_watch/hub
+EnvironmentFile=/opt/mercari_watch/hub/feishu.env
+Environment=PYTHONIOENCODING=utf-8
+# 长连接是集群模式：同一个应用只允许一个客户端，否则消息会被随机分给某一个
+ExecStart=/usr/bin/python3 -X utf8 -u feishu_adapter.py \
+    --gateway http://127.0.0.1:8089 \
+    --db /opt/mercari_watch/hub/normalsql/normalsql.db \
+    --interval 5 --inbound
+
+Restart=always
+RestartSec=5
+# 首次启动要 import lark-oapi（约 30s），给足启动时间避免被判定失败
+TimeoutStartSec=120
+
+StandardOutput=append:/var/log/mercari/adapter.log
+StandardError=append:/var/log/mercari/adapter.log
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/mercari_watch/hub/normalsql /var/log/mercari
+
+[Install]
+WantedBy=multi-user.target

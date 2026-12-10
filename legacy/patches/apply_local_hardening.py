@@ -1,0 +1,33 @@
+from pathlib import Path
+p=Path(__file__).resolve().parent
+def patch(path, old, new):
+ s=path.read_text(encoding='utf-8'); assert s.count(old)==1,(str(path),old[:80],s.count(old)); path.write_text(s.replace(old,new),encoding='utf-8')
+patch(p/'db.py','import hashlib','import threading\nimport hashlib')
+patch(p/'db.py','        self.path = os.path.abspath(path)','        self._local = threading.local()\n        self.path = os.path.abspath(path)')
+patch(p/'db.py','    def _conn(self):\n        c =','    def _conn(self):\n        existing = getattr(self._local, "connection", None)\n        if existing is not None:\n            yield existing\n            return\n        c =')
+patch(p/'db.py','    def _tx(self):\n','    def _tx(self):\n        existing = getattr(self._local, "connection", None)\n        if existing is not None:\n            yield existing\n            return\n')
+patch(p/'db.py','            c.execute("BEGIN IMMEDIATE")','            c.execute("BEGIN IMMEDIATE")\n            self._local.connection = c')
+patch(p/'db.py','            c.execute("COMMIT")\n        finally:\n            c.close()','            c.execute("COMMIT")\n        finally:\n            self._local.connection = None\n            c.close()')
+patch(p/'perms.py','    if now > int(sub.get("expire_at") or 0) + int(sub.get("grace_sec") or 0):','    if st not in ("active", "expired"):\n        return "no_sub"\n    if now >= int(sub.get("expire_at") or 0) + int(sub.get("grace_sec") or 0):')
+patch(p/'bot_commands.py','import time','import time\nfrom tag_rules import split_tags')
+a=(p/'bot_commands.py').read_text(encoding='utf-8'); start=a.index('    out = []',a.index('def _split_tags')); end=a.index('\n\ndef dispatch',start); a=a[:start]+'    return split_tags(arg)'+a[end:]; (p/'bot_commands.py').write_text(a,encoding='utf-8')
+patch(p/'bot_commands.py','        for t in want:\n            store.add_tag(uid, t)','        if hasattr(store, "mutate_tags"):\n            merged = store.mutate_tags(inbound.channel, inbound.uid, want)\n        else:\n            for t in want:\n                store.add_tag(uid, t)')
+patch(p/'bot_commands.py','        n = 0\n        for t in want:\n            n += store.remove_tag(uid, t)\n        left = store.tags(uid)','        before = store.tags(uid)\n        if hasattr(store, "mutate_tags"):\n            left = store.mutate_tags(inbound.channel, inbound.uid, want, remove=True)\n            n = len(before) - len(left)\n        else:\n            n = sum(store.remove_tag(uid, t) for t in want)\n            left = store.tags(uid)')
+patch(p/'sched.py','            return [(it, _safe(fn, it)) for it in items]','            out = []\n            for it in items:\n                self._take_token()\n                out.append((it, _safe(fn, it)))\n            return out')
+# Every HTTP attempt, including pagination and retries, uses the same pacer.
+patch(p.parent/'py'/'mw_auth.py','        self.conn = None\n        self.ssl_ctx','        self.conn = None\n        self.request_pacer = None\n        self.ssl_ctx')
+patch(p.parent/'py'/'mw_auth.py','        conn = self._connect()\n        t0 = time.time()','        if self.request_pacer is not None:\n            self.request_pacer.wait()\n        conn = self._connect()\n        t0 = time.time()')
+patch(p/'hub_server.py','import mw_license      # noqa','import mw_auth\nfrom reliable_store import ReliableStore\nimport mw_license      # noqa')
+patch(p/'hub_server.py','        self.hist = mw_store.History','        db_path = cfg.get("perm_db") or ""\n        self.sql = ReliableStore(os.path.join(HERE, db_path)) if db_path else None\n        self._clients = []\n        self._client_local = threading.local()\n        self.hist = mw_store.History')
+patch(p/'hub_server.py','    def charge(self, user):\n','    def charge(self, user):\n        if self.sql is not None:\n            return self.sql.charge_user(user)\n')
+patch(p/'hub_server.py','    def plan(self):\n','    def plan(self):\n        if self.sql is not None:\n            return self.sql.scrape_plan()\n')
+patch(p/'hub_server.py','self.runner = mw_sched.Runner(float(cfg["max_rps"]),','self.runner = mw_sched.Runner(0,')
+patch(p/'hub_server.py','res = mw_api.fetch(self.client, tag, want=want,','res = mw_api.fetch(self.get_fetch_client(), tag, want=want,')
+patch(p/'hub_server.py','        new = self.detect_new(tag, items)','        if self.sql is not None:\n            count = self.sql.observe_and_enqueue(tag, items, charged)\n            self.log(f"[SQL抓取] {tag}: {len(items)} 条，新增 {count} 条")\n            return tag, count\n        new = self.detect_new(tag, items)')
+patch(p/'hub_server.py','    def scrape_tag(self, task):','    def get_fetch_client(self):\n        client = getattr(self._client_local, "client", None)\n        if client is None:\n            if self.client is None:\n                raise RuntimeError("抓取客户端未初始化")\n            client = mw_auth.Client(self.client.data_dir, proxy=self.client.proxy,\n                                    timeout=self.client.timeout, retry_max=self.client.retry_max,\n                                    country_code=self.client.country_code)\n            client.request_pacer = self.pacer\n            self._client_local.client = client\n            with self.lock:\n                self._clients.append(client)\n        return client\n\n    def scrape_tag(self, task):')
+patch(p/'hub_server.py','        self.stop.set()\n        try:\n            self.tag_state.save()','        self.stop.set()\n        for client in self._clients:\n            client.close()\n        try:\n            self.tag_state.save()')
+# Probe calls must also consume request tokens.
+patch(p.parent/'py'/'mw_api.py','country_code="HK", keyword="mercari"):', 'country_code="HK", keyword="mercari", request_pacer=None):')
+patch(p.parent/'py'/'mw_api.py','        ms = probe(c, keyword)','        c.request_pacer = request_pacer\n        ms = probe(c, keyword)')
+patch(p/'hub_server.py','country_code="HK", keyword="mercari")','country_code="HK", keyword="mercari", request_pacer=hub.pacer)')
+print('Patched transaction reuse, permission/tag rules, per-thread HTTP and per-attempt pacing')

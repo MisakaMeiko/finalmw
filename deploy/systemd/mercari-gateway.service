@@ -1,0 +1,29 @@
+[Unit]
+Description=Mercari Hub - signed bot gateway (localhost only)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mercari
+Group=mercari
+WorkingDirectory=/opt/mercari_watch/hub
+EnvironmentFile=/opt/mercari_watch/hub/feishu.env
+Environment=PYTHONIOENCODING=utf-8
+Environment=GATEWAY_HOST=127.0.0.1
+Environment=GATEWAY_PORT=8089
+ExecStart=/usr/bin/python3 -X utf8 -u bot_gateway.py
+Restart=always
+RestartSec=3
+StandardOutput=append:/var/log/mercari/gateway.log
+StandardError=append:/var/log/mercari/gateway.log
+
+# 只读代码 + 读写数据目录，别的都不需要
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/mercari_watch/hub/normalsql /opt/mercari_watch/hub/logs /var/log/mercari
+
+[Install]
+WantedBy=multi-user.target
