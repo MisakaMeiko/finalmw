@@ -232,3 +232,15 @@ python test_host_smoke.py; python test_webapp_mock.py
 - 8787 / 8089 / 8790 只监听 `127.0.0.1`；要给外网用就套 Nginx + 证书。
 - `max_rps` 保持 4（mercari 软限流线，≥6 会出现"200 但空列表"）。
 - 删 tag = 两道闸（入队时查、`pull` 返回前再查），删完该 tag 的任何内容都不会再到用户手上。
+
+---
+
+## 九、开源说明与许可
+
+本项目以 [MIT](LICENSE) 协议开源，按现状提供，不附带任何担保。
+
+- 仅用于个人学习与技术研究。使用前请自行确认目标站点的服务条款、robots 约定与当地法律要求，风险自负。
+- 仓库内**不含**任何真实凭证、用户数据或运行数据库；`feishu.env`、`normalsql/`、`logs/` 等均由 `.gitignore` 排除。
+- 首次部署请复制模板自行填写：`hub/feishu.env.example` → `hub/feishu.env`，`hub/config.hub.sql.example.ini` → `hub/config.hub.sql.ini`（`admin_key` 换成随机串）。
+- 默认限速 `max_rps=4` 是实测安全线，请不要为提高速度调大；引发站点风控或封禁与本项目无关。
+
